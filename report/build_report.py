@@ -10,6 +10,7 @@ introduction with two figures.
 from pathlib import Path
 
 from docx import Document
+from docx.enum.section import WD_SECTION
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -72,7 +73,6 @@ def bottom_border(paragraph):
 
 
 def header(section):
-    section.different_first_page_header_footer = True
     head = section.header.paragraphs[0]
     # The built-in Header style puts tab stops at 3.25" (centre) and 6.5" (right);
     # clear them so the right-side label lines up with the year and page number.
@@ -98,37 +98,44 @@ def header(section):
 
 
 def cover(doc):
-    line(doc, "VISVESVARAYA TECHNOLOGICAL UNIVERSITY", 17, bold=True, space=2)
-    line(doc, "\u201cJNANASANGAMA\u201d BELAGAVI - 590018", 11, space=20)
-    line(doc, "Course activity report on", 12, space=10)
-    line(doc, "BACHELOR OF ENGINEERING", 14, bold=True, space=2)
-    line(doc, "IN", 12, space=2)
-    line(doc, "COMPUTER SCIENCE AND ENGINEERING", 14, bold=True, space=26)
+    """Cover page copied from the supplied report: same order, fonts and spacing."""
+    prev = [None]
 
-    line(doc, "SUBMITTED BY", 11, bold=True, space=4)
-    line(doc, STUDENT, 14, bold=True, space=2)
-    line(doc, USN, 12, space=2)
-    line(doc, SEM, 12, space=20)
+    def put(text, size, gap, bold=False, italic=False):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(0)
+        # Compensate for the previous line so the gap is text-top to text-top.
+        p.paragraph_format.space_before = Pt(0 if prev[0] is None else max(0, gap - prev[0] * 1.15))
+        p.paragraph_format.line_spacing = 1.0
+        set_font(p.add_run(text), size, bold, italic)
+        prev[0] = size
 
-    line(doc, f"\u201c{TITLE}\u201d", 21, bold=True, space=8)
-    line(doc, YEAR, 13, bold=True, space=22)
-
-    line(doc, "Prof. Ms. G C Divya", 11, bold=True, space=1)
-    line(doc, "Course Coordinator", 11, space=1)
-    line(doc, "Dept. of CS&E,", 11, space=1)
-    line(doc, "Jain Institute of Technology, Davanagere", 11, space=16)
-
-    line(doc, "DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING", 12, bold=True, space=2)
-    line(doc, "JAIN INSTITUTE OF TECHNOLOGY", 13, bold=True, space=2)
-    line(doc, "DAVANGERE \u2013 577003", 12, bold=True, space=10)
-    line(
-        doc,
+    put("VISVESVARAYA TECHNOLOGICAL UNIVERSITY", 19, 0, bold=True, italic=True)
+    put("\u201cJNANASANGAMA\u201d BELAGAVI - 590018", 12, 24, italic=True)
+    put("Course activity report on", 16, 111, bold=True, italic=True)
+    put(f"\u201c{TITLE}\u201d", 20, 49, bold=True, italic=True)
+    put(
         "Submitted in the partial fulfillment of the requirements for the award of the degree of",
-        9,
-        italic=True,
-        space=6,
+        13.5,
+        53,
     )
-    line(doc, "SUBMITTED TO", 11, bold=True)
+    put("BACHELOR OF ENGINEERING", 16, 34, bold=True, italic=True)
+    put("IN", 14, 18, bold=True, italic=True)
+    put("COMPUTER SCIENCE AND ENGINEERING", 16, 16, bold=True, italic=True)
+    put("SUBMITTED BY", 15, 36, bold=True, italic=True)
+    put(STUDENT, 14, 35, bold=True)
+    put(USN, 14, 16, bold=True, italic=True)
+    put(SEM, 12, 15, bold=True, italic=True)
+    put("SUBMITTED TO", 15, 33, bold=True, italic=True)
+    put("Prof. Ms. G C Divya", 14, 27, bold=True, italic=True)
+    put("Course Coordinator", 14, 16, bold=True, italic=True)
+    put("Dept. of CS&E,", 14, 16, bold=True, italic=True)
+    put("Jain Institute of Technology, Davanagere", 14, 16, bold=True, italic=True)
+    put("DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING", 14, 140, bold=True, italic=True)
+    put("JAIN INSTITUTE OF TECHNOLOGY", 13, 23)
+    put("DAVANGERE \u2013 577003", 13, 22)
+    put(YEAR, 14, 28)
 
 
 INTRO = [
@@ -172,7 +179,6 @@ INTRO = [
 
 
 def body(doc):
-    doc.add_page_break()
     line(doc, "INTRODUCTION", 14, bold=True, space=12, align="left")
     for text in INTRO:
         p = doc.add_paragraph()
@@ -217,10 +223,11 @@ def main():
     section = doc.sections[0]
     section.page_height = Cm(29.7)
     section.page_width = Cm(21.0)
-    section.top_margin = Cm(1.9)
-    section.bottom_margin = Cm(1.9)
-    section.left_margin = Cm(2.8)
-    section.right_margin = Cm(2.0)
+    # Cover: small top margin so the first line sits near the page top like the original.
+    section.top_margin = Pt(30)
+    section.bottom_margin = Pt(20)
+    section.left_margin = Cm(1.8)
+    section.right_margin = Cm(1.8)
 
     normal = doc.styles["Normal"]
     normal.font.name = FONT
@@ -245,8 +252,21 @@ def main():
         "w:sectPrChange",
     )
 
-    header(section)
     cover(doc)
+
+    # New section: normal report margins and the running header, starting on a fresh page.
+    body_section = doc.add_section(WD_SECTION.NEW_PAGE)
+    body_section.top_margin = Cm(1.9)
+    body_section.bottom_margin = Cm(1.9)
+    body_section.left_margin = Cm(2.8)
+    body_section.right_margin = Cm(2.0)
+    # add_section() copies the cover's sectPr, so the page numbering override was
+    # cloned too; force the body to start at 1.
+    for node in body_section._sectPr.findall(qn("w:pgNumType")):
+        node.set(qn("w:start"), "1")
+    body_section.header.is_linked_to_previous = False
+    header(body_section)
+
     body(doc)
     figures(doc)
 
