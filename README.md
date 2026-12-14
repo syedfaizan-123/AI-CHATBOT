@@ -92,8 +92,8 @@ ai-chatbot/
 ├── templates/index.html   Chat page
 ├── static/style.css       Theme
 ├── static/app.js          Chat logic
-├── api/index.py           Vercel serverless entrypoint
-├── vercel.json            Vercel routing + bundled files
+├── vercel.json            Function timeout config
+├── .python-version        Pins Python 3.12 on Vercel
 ├── Procfile               gunicorn start command for Render/Railway
 ├── knowledge.pkl          Prebuilt index (committed for serverless hosts)
 └── requirements.txt
@@ -105,20 +105,22 @@ Two options. The app is a plain WSGI Flask app, so it runs on both without code 
 
 ### Vercel (serverless)
 
-Files that make this work:
+Vercel's Flask preset finds the `app` object in `app.py` at the repo root and routes
+every request to it — no `api/` folder or rewrites needed.
 
 | File | Purpose |
 |---|---|
-| `api/index.py` | Entrypoint — imports the Flask `app` for Vercel's Python runtime |
-| `vercel.json` | Sends every path to that function and bundles `templates/`, `static/`, `documents/`, `chatbot/` |
+| `app.py` | Detected entrypoint (`app` = Flask instance) |
+| `vercel.json` | Raises the function timeout to 60 s for slow LLM answers |
+| `.python-version` | Pins Python 3.12 |
 | `knowledge.pkl` | Committed, because Vercel's filesystem is read-only at runtime |
 
 Steps:
 
 1. Push the repo to GitHub.
 2. On [vercel.com](https://vercel.com) → **Add New → Project** → import `AI-CHATBOT`.
-3. Framework preset: **Other**. Root directory: repo root. Leave build and output
-   commands empty — `vercel.json` handles everything.
+3. Framework preset: **Flask** (or Other). Root directory: repo root. Leave build
+   and output commands empty.
 4. **Environment Variables**: `GEMINI_API_KEY` (required), `GROQ_API_KEY` (optional fallback).
 5. Deploy, then open `https://<project>.vercel.app/api/health` — expect
    `{"indexed_chunks": 68, "provider": "gemini"}`.
