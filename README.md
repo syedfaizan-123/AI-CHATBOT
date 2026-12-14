@@ -92,23 +92,49 @@ ai-chatbot/
 ├── templates/index.html   Chat page
 ├── static/style.css       Theme
 ├── static/app.js          Chat logic
-├── Procfile               gunicorn start command for deployment
+├── api/index.py           Vercel serverless entrypoint
+├── vercel.json            Vercel routing + bundled files
+├── Procfile               gunicorn start command for Render/Railway
+├── knowledge.pkl          Prebuilt index (committed for serverless hosts)
 └── requirements.txt
 ```
 
 ## Deploy
 
-The app is a single Flask service; `Procfile` runs it with gunicorn.
+Two options. The app is a plain WSGI Flask app, so it runs on both without code changes.
 
-1. Push this folder to GitHub (`.env` and `.venv/` are git-ignored).
-2. On Render / Railway / Fly.io, create a **Web Service** from the repo:
-   - Build: `pip install -r requirements.txt`
-   - Start: `gunicorn app:app --timeout 120` (already in `Procfile`)
-3. Add environment variables in the host dashboard:
-   - `GEMINI_API_KEY` (required)
-   - `GROQ_API_KEY` (optional fallback)
-4. Deploy. `knowledge.pkl` is not committed — the first request builds it
-   automatically from `documents/`. Check `/api/health` shows `68` chunks.
+### Vercel (serverless)
+
+Files that make this work:
+
+| File | Purpose |
+|---|---|
+| `api/index.py` | Entrypoint — imports the Flask `app` for Vercel's Python runtime |
+| `vercel.json` | Sends every path to that function and bundles `templates/`, `static/`, `documents/`, `chatbot/` |
+| `knowledge.pkl` | Committed, because Vercel's filesystem is read-only at runtime |
+
+Steps:
+
+1. Push the repo to GitHub.
+2. On [vercel.com](https://vercel.com) → **Add New → Project** → import `AI-CHATBOT`.
+3. Framework preset: **Other**. Root directory: repo root. Leave build and output
+   commands empty — `vercel.json` handles everything.
+4. **Environment Variables**: `GEMINI_API_KEY` (required), `GROQ_API_KEY` (optional fallback).
+5. Deploy, then open `https://<project>.vercel.app/api/health` — expect
+   `{"indexed_chunks": 68, "provider": "gemini"}`.
+
+Notes: the first request after idle takes a few seconds (cold start), and one
+answer can take up to ~20 s, which is why `maxDuration` is `60`. If you edit the
+documents, run `python ingest.py` locally and commit the new `knowledge.pkl`.
+
+### Render / Railway / Fly.io (always-on)
+
+1. Create a **Web Service** from the repo.
+2. Build: `pip install -r requirements.txt`
+3. Start: `gunicorn app:app --timeout 120` (already in `Procfile`)
+4. Add `GEMINI_API_KEY` (and optionally `GROQ_API_KEY`) in the dashboard.
+5. `knowledge.pkl` is committed too, so the first request is instant; if the
+   file is ever missing, the app rebuilds it from `documents/`.
 
 ## API
 
