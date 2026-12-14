@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>VTU Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>VTU Assistant</h1>
+          <p>Visvesvaraya Technological University</p>
+        </div>
+      </div>
+
+      <section class="rail-section" aria-labelledby="kbLabel">
+        <h2 id="kbLabel">Knowledge base</h2>
+        <ul class="kb">
+          <li><span>Overview</span><code>vtu_overview.txt</code></li>
+          <li><span>Admissions</span><code>vtu_admissions.txt</code></li>
+          <li><span>Academics</span><code>vtu_academics.txt</code></li>
+          <li><span>Examinations</span><code>vtu_exams.txt</code></li>
+          <li><span>Facilities</span><code>vtu_campus_facilities.txt</code></li>
+          <li><span>Contact</span><code>vtu_contact.txt</code></li>
+        </ul>
+        <p class="rail-note">Six official documents, indexed locally on your machine.</p>
+      </section>
+
+      <div class="rail-foot">
+        <p class="status">
+          <span class="dot" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText">Checking connection…</span>
+        </p>
+        <button class="link-btn" id="clearBtn" type="button">Clear conversation</button>
+      </div>
+    </aside>
+
+    <main class="column">
+      <header class="col-head">
+        <h2>Conversation</h2>
+        <span class="col-meta" id="sessionMeta">New session</span>
+      </header>
+
+      <div class="chat" id="chat" aria-live="polite">
+        <section class="welcome" id="welcome">
+          <p class="greeting"><span id="greeting">Good evening</span></p>
+          <h3>What can I do<br />for you today?</h3>
+
+          <button class="hero" id="heroBtn" type="button">
+            <span class="hero-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="hero-copy">
+              <strong>Ask about VTU</strong>
+              <span>Credits, exams, grading, admissions and campus facilities, answered from the university documents.</span>
+            </span>
+            <span class="hero-cta">Start a question
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <path d="M2 8h11M8 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+
+          <div class="cards">
+            <button class="card" data-q="What are the SEE pass marks and grading rules?">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17">
+                  <path d="M4 6.5l2 2 3.5-3.5M4 15l2 2 3.5-3.5M12 7h8M12 15.5h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="card-text">
+                <strong>Exams &amp; grading</strong>
+                <span>CIE, SEE, attendance</span>
+              </span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button class="card" data-q="How do admissions work and what are the fees?">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17">
+                  <path d="M5 4h9l4 4v12H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M14 4v4h4M8 13h7M8 16.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="card-text">
+                <strong>Admissions &amp; fees</strong>
+                <span>KCET, COMEDK, PGCET</span>
+              </span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <h4 class="list-title">Try asking</h4>
+          <ol class="index" aria-label="Example questions">
+            <li>
+              <button class="q" data-q="How many credits do I need to graduate?">
+                <span class="num">01</span>
+                <span class="q-text">How many credits do I need to graduate?</span>
+                <span class="q-arrow" aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="q" data-q="What is the minimum attendance required?">
+                <span class="num">02</span>
+                <span class="q-text">What is the minimum attendance required?</span>
+                <span class="q-arrow" aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="q" data-q="Tell me about placements and training">
+                <span class="num">03</span>
+                <span class="q-text">Tell me about placements and training</span>
+                <span class="q-arrow" aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button class="q" data-q="Does VTU provide hostel facilities?">
+                <span class="num">04</span>
+                <span class="q-text">Does VTU provide hostel facilities?</span>
+                <span class="q-arrow" aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <form class="composer" id="form" autocomplete="off">
+        <div class="field">
+          <textarea
+            id="input"
+            rows="1"
+            maxlength="4000"
+            placeholder="Type your question…"
+            aria-label="Your question"
+          ></textarea>
+          <button id="sendBtn" class="send" type="submit" aria-label="Send question">
+            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+              <path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+        <p class="hint">Enter to send · Shift + Enter for a new line</p>
+      </form>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
