@@ -1,6 +1,7 @@
 """Flask app: chat UI + JSON API for the AI chatbot."""
 
 import os
+from collections import Counter
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -56,6 +57,30 @@ def health():
             "ok": True,
             "provider": llm.provider_name(),
             "indexed_chunks": len(index["chunks"]) if index else 0,
+        }
+    )
+
+
+@app.get("/api/stats")
+def stats():
+    """Read-only knowledge-base numbers for the Stats screen."""
+    index = get_index()
+    chunks = index["chunks"] if index else []
+    by_source = Counter(c["source"] for c in chunks)
+    words = sum(len(c["text"].split()) for c in chunks)
+    return jsonify(
+        {
+            "ok": bool(index),
+            "provider": llm.provider_name(),
+            "documents": [
+                {"name": name, "passages": count} for name, count in sorted(by_source.items())
+            ],
+            "totals": {
+                "documents": len(by_source),
+                "passages": len(chunks),
+                "terms": len(index["idf"]) if index else 0,
+                "avg_words": round(words / len(chunks)) if chunks else 0,
+            },
         }
     )
 
