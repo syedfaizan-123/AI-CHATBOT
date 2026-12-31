@@ -106,14 +106,25 @@ def cover(doc):
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_after = Pt(0)
         # Compensate for the previous line so the gap is text-top to text-top.
-        p.paragraph_format.space_before = Pt(0 if prev[0] is None else max(0, gap - prev[0] * 1.15))
+        p.paragraph_format.space_before = Pt(0 if prev[0] is None else max(0, gap - prev[0]))
         p.paragraph_format.line_spacing = 1.0
         set_font(p.add_run(text), size, bold, italic)
-        prev[0] = size
+        prev[0] = size * 1.15
+
+    def pic(name, width_pt, height_pt, gap):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(0)
+        p.paragraph_format.space_before = Pt(0 if prev[0] is None else max(0, gap - prev[0]))
+        p.paragraph_format.line_spacing = 1.0
+        p.add_run().add_picture(str(HERE / "img" / name), width=Pt(width_pt), height=Pt(height_pt))
+        # Inline picture sits on the baseline; the 12 pt paragraph mark adds ~3 pt below it.
+        prev[0] = height_pt + 3
 
     put("VISVESVARAYA TECHNOLOGICAL UNIVERSITY", 19, 0, bold=True, italic=True)
     put("\u201cJNANASANGAMA\u201d BELAGAVI - 590018", 12, 24, italic=True)
-    put("Course activity report on", 16, 111, bold=True, italic=True)
+    pic("vtu_logo.png", 78, 78, 25)
+    put("Course activity report on", 16, 91, bold=True, italic=True)
     put(f"\u201c{TITLE}\u201d", 20, 49, bold=True, italic=True)
     put(
         "Submitted in the partial fulfillment of the requirements for the award of the degree of",
@@ -132,7 +143,8 @@ def cover(doc):
     put("Course Coordinator", 14, 16, bold=True, italic=True)
     put("Dept. of CS&E,", 14, 16, bold=True, italic=True)
     put("Jain Institute of Technology, Davanagere", 14, 16, bold=True, italic=True)
-    put("DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING", 14, 140, bold=True, italic=True)
+    pic("jit_logo.png", 59.1, 60.6, 54)
+    put("DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING", 14, 86, bold=True, italic=True)
     put("JAIN INSTITUTE OF TECHNOLOGY", 13, 23)
     put("DAVANGERE \u2013 577003", 13, 22)
     put(YEAR, 14, 28)
